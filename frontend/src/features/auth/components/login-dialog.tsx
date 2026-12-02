@@ -1,7 +1,13 @@
-import { GoogleLogoIcon, KeyIcon } from "@phosphor-icons/react";
-import { useForm } from "@tanstack/react-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+	AppleLogoIcon,
+	GithubLogoIcon,
+	GoogleLogoIcon,
+	KeyIcon,
+} from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { Controller, useForm } from "react-hook-form";
 import { TextMorph } from "torph/react";
 import { loginMutation } from "@/api/@tanstack/react-query.gen";
 import {
@@ -23,7 +29,12 @@ import {
 	Input,
 	toast,
 } from "@/components/ui";
-import { loginSchema, setToken, useSessionExpired } from "../utils";
+import {
+	type LoginSchema,
+	loginSchema,
+	setToken,
+	useSessionExpired,
+} from "../utils";
 
 interface Props {
 	children: React.ReactElement;
@@ -36,17 +47,16 @@ export const LoginDialog = ({ children }: Props) => {
 	const { redirect } = useSearch({ strict: false });
 
 	const form = useForm({
-		defaultValues: { email: "", password: "" },
-		validators: { onSubmit: loginSchema, onChange: loginSchema },
-		onSubmit: async ({ value }) => {
-			login.mutate({
-				body: {
-					email: value.email,
-					password: value.password,
-				},
-			});
+		resolver: zodResolver(loginSchema),
+		defaultValues: {
+			email: "",
+			password: "",
 		},
 	});
+
+	const onSubmit = (data: LoginSchema) => {
+		login.mutate({ body: { email: data.email, password: data.password } });
+	};
 
 	const login = useMutation({
 		...loginMutation(),
@@ -68,15 +78,9 @@ export const LoginDialog = ({ children }: Props) => {
 
 	return (
 		<Dialog>
-			<form
-				id="login-form"
-				onSubmit={(e) => {
-					e.preventDefault();
-					form.handleSubmit();
-				}}
-			>
-				<DialogTrigger render={children} />
-				<DialogContent>
+			<DialogTrigger render={children} />
+			<DialogContent>
+				<form id="login-form" onSubmit={form.handleSubmit(onSubmit)}>
 					<DialogHeader>
 						<DialogTitle>
 							<TextMorph>Log in to SAVR</TextMorph>
@@ -90,68 +94,68 @@ export const LoginDialog = ({ children }: Props) => {
 						</Alert>
 					)}
 					<FieldGroup className="px-4 py-2">
-						<form.Field
+						<Controller
 							name="email"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
+							control={form.control}
+							render={({ field, fieldState }) => {
+								const isInvalid = fieldState.invalid;
 								return (
 									<Field data-invalid={isInvalid}>
 										<FieldLabel htmlFor="email">Email address</FieldLabel>
 										<Input
+											{...field}
 											id={field.name}
-											name={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
 											aria-invalid={isInvalid}
 											placeholder="johndoe@mail.com"
-											autoComplete="off"
+											autoComplete="email"
 											disabled={login.isPending}
 										/>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
+										{isInvalid && <FieldError errors={[fieldState.error]} />}
 									</Field>
 								);
 							}}
 						/>
-						<form.Field
+						<Controller
 							name="password"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
+							control={form.control}
+							render={({ field, fieldState }) => {
+								const isInvalid = fieldState.invalid;
 								return (
 									<Field data-invalid={isInvalid}>
 										<FieldLabel htmlFor="password">Password</FieldLabel>
 										<Input
+											{...field}
 											type="password"
 											id={field.name}
-											name={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
 											aria-invalid={isInvalid}
 											placeholder="********"
-											autoComplete="off"
+											autoComplete="password"
 											disabled={login.isPending}
 										/>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
+										{isInvalid && <FieldError errors={[fieldState.error]} />}
 									</Field>
 								);
 							}}
 						/>
 						<FieldSeparator>or</FieldSeparator>
 						<Button size="lg" disabled>
-							<GoogleLogoIcon />
-							<span>Continue with Google</span>
-						</Button>
-						<Button size="lg" disabled>
 							<KeyIcon />
 							<span>Continue with Passkey</span>
 						</Button>
+						<div className="flex flex-1 items-center gap-2">
+							<Button size="lg" className="flex-1" disabled>
+								<GoogleLogoIcon />
+								<span>Google</span>
+							</Button>
+							<Button size="lg" className="flex-1" disabled>
+								<AppleLogoIcon />
+								<span>Apple</span>
+							</Button>
+							<Button size="lg" className="flex-1" disabled>
+								<GithubLogoIcon />
+								<span>GitHub</span>
+							</Button>
+						</div>
 					</FieldGroup>
 					<DialogFooter className="justify-end!">
 						<DialogClose
@@ -161,25 +165,21 @@ export const LoginDialog = ({ children }: Props) => {
 								</Button>
 							}
 						/>
-						<form.Subscribe
-							selector={(state) => ({
-								isValid: state.isValid,
-								isDirty: state.isDirty,
-							})}
+
+						<Button
+							type="submit"
+							form="login-form"
+							disabled={
+								login.isPending ||
+								!form.formState.isValid ||
+								!form.formState.isDirty
+							}
 						>
-							{({ isValid, isDirty }) => (
-								<Button
-									type="submit"
-									form="login-form"
-									disabled={login.isPending || !isValid || !isDirty}
-								>
-									Log in
-								</Button>
-							)}
-						</form.Subscribe>
+							Log in
+						</Button>
 					</DialogFooter>
-				</DialogContent>
-			</form>
+				</form>
+			</DialogContent>
 		</Dialog>
 	);
 };

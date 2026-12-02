@@ -2,6 +2,10 @@ type: object
 required: [name, dateTime, amount]
 
 properties:
+  type:
+    $ref: "./enums/transaction-type.yaml"
+    description: Whether this money was spent or added to your balance.
+
   name:
     type: string
     description: The name of the transaction.

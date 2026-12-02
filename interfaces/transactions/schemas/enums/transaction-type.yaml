@@ -1,0 +1,4 @@
+type: string
+enum: [expense, income]
+description: Whether money was spent or added to your balance.
+example: expense

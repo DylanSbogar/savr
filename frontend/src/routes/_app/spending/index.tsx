@@ -24,7 +24,10 @@ import {
 	InputGroupInput,
 	toast,
 } from "@/components/ui";
-import { transactionsColums } from "@/features/transactions/utils/columns";
+import {
+	TransactionsCreateDialog,
+	transactionsColums,
+} from "@/features/transactions";
 
 export const Route = createFileRoute("/_app/spending/")({
 	component: RouteComponent,
@@ -61,20 +64,12 @@ function RouteComponent() {
 	return (
 		<div className="flex flex-1 flex-col">
 			<PageHeader>
-				<Button
-					onClick={() =>
-						createTransaction.mutate({
-							body: {
-								name: "Example transcation",
-								amount: 100.01,
-								dateTime: Date.now().toString(),
-							},
-						})
-					}
-				>
-					<PlusIcon />
-					<span>New transaction</span>
-				</Button>
+				<TransactionsCreateDialog>
+					<Button>
+						<PlusIcon />
+						<span>New transaction</span>
+					</Button>
+				</TransactionsCreateDialog>
 			</PageHeader>
 			<div className="flex min-h-0 flex-1 flex-col">
 				<div className="h-32 shrink-0 border-b p-4">

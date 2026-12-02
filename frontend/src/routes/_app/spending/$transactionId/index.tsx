@@ -1,19 +1,8 @@
-import {
-	MagnifyingGlassIcon,
-	SquareSplitHorizontalIcon,
-} from "@phosphor-icons/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { getTransactionOptions } from "@/api/@tanstack/react-query.gen";
 import { PageHeader } from "@/components/layout";
-import {
-	Button,
-	Input,
-	InputGroup,
-	InputGroupAddon,
-	InputGroupInput,
-} from "@/components/ui";
-import { TransactionsDeleteDialog } from "@/features/transactions/components/delete-dialog";
+import { TransactionsDeleteDialog } from "@/features/transactions";
 
 export const Route = createFileRoute("/_app/spending/$transactionId/")({
 	loader: async ({ context: { queryClient }, params: { transactionId } }) => {
